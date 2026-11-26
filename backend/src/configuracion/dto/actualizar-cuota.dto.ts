@@ -1,0 +1,6 @@
+import { Type } from 'class-transformer';
+import { IsNumber, IsPositive } from 'class-validator';
+
+export class ActualizarCuotaDto {
+  @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @IsPositive() cuotaMonto: number;
+}
