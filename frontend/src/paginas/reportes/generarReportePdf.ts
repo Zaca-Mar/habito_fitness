@@ -116,19 +116,22 @@ export function generarReportePdf({ mes, reporte, movimientos, cuotas }: DatosRe
     },
   });
 
+  // Alumnos activos, más los inactivos que tengan cuota en el período
+  const filas = cuotas.filter((cuota) => cuota.activo || cuota.cuotaId);
+
   pdf.addPage();
   autoTable(pdf, {
     startY: 32,
-    head: [['Alumno', 'DNI', 'Estado de cuota', 'Monto', 'Fecha de pago']],
-    body: cuotas.length
-      ? cuotas.map((cuota) => [
+    head: [['Alumno', 'Teléfono', 'Estado de cuota', 'Monto', 'Fecha de pago']],
+    body: filas.length
+      ? filas.map((cuota) => [
         `${cuota.apellido}, ${cuota.nombre}`,
-        cuota.dni,
+        cuota.telefono ?? '—',
         !cuota.cuotaId ? 'Sin generar' : cuota.estado === 'pagada' ? 'Pagada' : 'Pendiente',
         cuota.monto === null ? '—' : dinero(cuota.monto),
         cuota.fechaPago ? fecha(cuota.fechaPago) : '—',
       ])
-      : [['Sin alumnos activos registrados', '', '', '', '']],
+      : [['Sin alumnos registrados', '', '', '', '']],
     theme: 'grid',
     margin: { left: margen, right: margen, top: 32, bottom: 14 },
     styles: { font: 'helvetica', fontSize: 8, cellPadding: 2, textColor: colorTexto, lineColor: colorBorde, lineWidth: 0.1, overflow: 'linebreak' },
