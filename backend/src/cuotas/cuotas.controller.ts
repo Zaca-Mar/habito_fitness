@@ -13,4 +13,5 @@ export class CuotasController {
   @Post(':id/pagar') @HttpCode(200) pagar(@Param('id', ParseIntPipe) id: number, @Body() dto: PagarCuotaDto, @UsuarioActual() u: UsuarioSesion) { return this.cuotas.pagar(id, dto.medioPago, u.id); }
   @Post(':id/anular-pago') @HttpCode(200) anularPago(@Param('id', ParseIntPipe) id: number, @UsuarioActual() u: UsuarioSesion) { return this.cuotas.anularPago(id, u.id); }
   @Delete(':id') eliminar(@Param('id', ParseIntPipe) id: number, @UsuarioActual() u: UsuarioSesion) { return this.cuotas.eliminar(id, u.id); }
+    @Post('generar/:alumnoId') @HttpCode(200) generarUna(@Param('alumnoId', ParseIntPipe) alumnoId: number, @Body() dto: GenerarCuotasDto, @UsuarioActual() u: UsuarioSesion) { return this.cuotas.generarParaAlumno(alumnoId, dto.periodo, u.id); }
 }

@@ -13,11 +13,13 @@ import { CuotasModule } from './cuotas/cuotas.module';
 import { MovimientosModule } from './movimientos/movimientos.module';
 import { ReportesModule } from './reportes/reportes.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({ inject: [ConfigService], useFactory: baseDeDatos }),
+    ScheduleModule.forRoot(),
     AuditoriaModule, ConfiguracionModule, UsuariosModule, AuthModule,
     AlumnosModule, MovimientosModule, CuotasModule, ReportesModule,
   ],

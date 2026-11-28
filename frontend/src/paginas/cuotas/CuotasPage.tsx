@@ -23,7 +23,7 @@ export default function CuotasPage() {
 
   const pagadas = filas.filter((f) => f.estado === 'pagada');
   const pendientes = filas.filter((f) => f.estado === 'pendiente');
-  const sin = filas.filter((f) => !f.cuotaId);
+  const sin = filas.filter((f) => !f.cuotaId && f.activo);
   const visibles = filas.filter((f) => filtro === 'todos' || (filtro === 'sin' ? !f.cuotaId : f.estado === filtro));
   const recaudado = pagadas.reduce((s, f) => s + (f.monto ?? 0), 0);
 
@@ -56,19 +56,20 @@ export default function CuotasPage() {
         ))}</div>
       </div>
       <div className="tabla-caja"><table>
-        <thead><tr><th>Alumno</th><th>DNI</th><th>Monto</th><th>Estado</th><th /></tr></thead>
+        <thead><tr><th>Alumno</th><th>Teléfono</th><th>Monto</th><th>Estado</th><th /></tr></thead>
         <tbody>{visibles.map((f) => (
           <tr key={f.alumnoId}>
-            <td><b>{f.apellido}</b> {f.nombre}</td><td>{f.dni}</td><td>{f.monto ? dinero(f.monto) : '—'}</td>
+            <td><b>{f.apellido}</b> {f.nombre}{!f.activo && <> <Insignia tono="gris">Inactivo</Insignia></>}</td><td>{f.telefono ?? '—'}</td><td>{f.monto ? dinero(f.monto) : '—'}</td>
             <td>{!f.cuotaId ? <Insignia tono="gris">Sin generar</Insignia> : f.estado === 'pagada' ? <Insignia tono="ok">Pagada</Insignia> : <Insignia tono="aviso">Pendiente</Insignia>}</td>
             <td className="acciones">
+              {!f.cuotaId && !f.activo && <button className="primario" onClick={() => ejecutar(() => api.post(`/cuotas/generar/${f.alumnoId}`, { periodo: mes }), 'Cuota generada')}>Generar cuota</button>}
               {f.estado === 'pendiente' && <button className="primario" onClick={() => setCobrando(f)}>Cobrar</button>}
               {f.estado === 'pagada' && <button onClick={() => confirm('¿Anular el pago? Se elimina el ingreso en caja.') && ejecutar(() => api.post(`/cuotas/${f.cuotaId}/anular-pago`), 'Pago anulado')}>Anular pago</button>}
               {f.cuotaId && <button className="peligro" onClick={() => confirm('¿Eliminar esta cuota?') && ejecutar(() => api.del('/cuotas/' + f.cuotaId), 'Cuota eliminada')}>Eliminar</button>}
             </td>
           </tr>
         ))}</tbody>
-      </table>{!visibles.length && <Vacio texto="No hay alumnos activos para este filtro" />}</div>
+      </table>{!visibles.length && <Vacio texto="No hay alumnos para este filtro" />}</div>
       {cobrando && <ModalCobro fila={cobrando} onElegir={cobrar} onCerrar={() => setCobrando(null)} />}
     </>
   );
